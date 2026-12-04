@@ -1,0 +1,6 @@
+# Cybersteps Projects
+
+Hands-on labs, reports, and scripts completed during my 12-month Cybersecurity training program at Cybersteps.
+
+## Projects Index
+1. **[01 - Command Challenge Part 1 - The Basics](./01-powershell-command-challenge-part-1)** – 25 progressive one-line PowerShell challenges covering output, variables, file system navigation, and basic pipelines.
