@@ -4,3 +4,5 @@ Hands-on labs, reports, and scripts completed during my 12-month Cybersecurity t
 
 ## Projects Index
 1. **[01 - Command Challenge Part 1 - The Basics](./01-powershell-command-challenge-part-1)** – 25 progressive one-line PowerShell challenges covering output, variables, file system navigation, and basic pipelines.
+
+2. **[02 - Command Challenge Part 2 - Level Up](./02-powershell-command-challenge-part-2)** – Intermediate PowerShell challenges covering pipelines, filtering, aggregation, strings, and objects in PowerShell 7.
