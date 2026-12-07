@@ -8,3 +8,5 @@ Hands-on labs, reports, and scripts completed during my 12-month Cybersecurity t
 2. **[02 - Command Challenge Part 2 - Level Up](./02-powershell-command-challenge-part-2)** – Intermediate PowerShell challenges covering pipelines, filtering, aggregation, strings, and objects in PowerShell 7.
 
 3. **[03 - Persistent Showdown – Windows Persistence & Sysmon Investigation](./03-windows-persistence-sysmon-investigation)** – Central deployment of Sysmon via GPO in Active Directory, implementation of Windows persistence mechanisms, and forensic log/timeline investigation.
+
+4. **[04 - Operation Stronghold – Linux Server Hardening & Security Audit](./04-linux-server-hardening-operation-stronghold)** – End-to-end hardening of a Linux server (`systech-srv`) covering RBAC/least-privilege permissions, SSH hardening, AppArmor enforcement, persistent logging, and security stress testing.
