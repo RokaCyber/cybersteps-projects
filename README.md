@@ -10,3 +10,5 @@ Hands-on labs, reports, and scripts completed during my 12-month Cybersecurity t
 3. **[03 - Persistent Showdown – Windows Persistence & Sysmon Investigation](./03-windows-persistence-sysmon-investigation)** – Central deployment of Sysmon via GPO in Active Directory, implementation of Windows persistence mechanisms, and forensic log/timeline investigation.
 
 4. **[04 - Operation Stronghold – Linux Server Hardening & Security Audit](./04-linux-server-hardening-operation-stronghold)** – End-to-end hardening of a Linux server (`systech-srv`) covering RBAC/least-privilege permissions, SSH hardening, AppArmor enforcement, persistent logging, and security stress testing.
+
+5. **[05 - Wazzap – Custom Application-Layer Game Protocol & Packet Dissection](./05-custom-network-protocol-wazzap)** – Custom TCP game protocol built in Bash with `ncat`, exposed globally via Pinggy SSH tunneling, and analyzed with a custom Wireshark Lua dissector.
