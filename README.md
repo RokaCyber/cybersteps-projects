@@ -6,3 +6,5 @@ Hands-on labs, reports, and scripts completed during my 12-month Cybersecurity t
 1. **[01 - Command Challenge Part 1 - The Basics](./01-powershell-command-challenge-part-1)** – 25 progressive one-line PowerShell challenges covering output, variables, file system navigation, and basic pipelines.
 
 2. **[02 - Command Challenge Part 2 - Level Up](./02-powershell-command-challenge-part-2)** – Intermediate PowerShell challenges covering pipelines, filtering, aggregation, strings, and objects in PowerShell 7.
+
+3. **[03 - Persistent Showdown – Windows Persistence & Sysmon Investigation](./03-windows-persistence-sysmon-investigation)** – Central deployment of Sysmon via GPO in Active Directory, implementation of Windows persistence mechanisms, and forensic log/timeline investigation.
