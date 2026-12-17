@@ -1,0 +1,290 @@
+<!--RokaCyber-->
+<!--CyberNews-->
+{% extends "index.html" %}
+
+{% block title %}CyberNews — News &amp; Live Headlines{% endblock %}
+
+{% block content %}
+<div class="stack">
+  <div class="page-header">
+    <h1>Cybersecurity News Dashboard</h1>
+    <p>Filter curated briefings stored in the database, bookmark priority reports, and pull live external headlines.</p>
+  </div>
+
+  {% if featured_articles %}
+  <section aria-labelledby="featured-heading">
+    <h2 id="featured-heading" style="margin: 0 0 0.75rem;">Featured Briefings</h2>
+    <div class="grid-3">
+      {% for feat in featured_articles %}
+      <article class="card article-card">
+        <div>
+          <div class="article-meta">
+            <span class="badge badge-featured">Featured</span>
+            <span class="badge">{{ feat.category }}</span>
+            <span>{{ feat.published_date }}</span>
+          </div>
+          <h3><a href="{{ url_for('article_detail', article_id=feat.id) }}">{{ feat.title }}</a></h3>
+          <p>{{ feat.summary }}</p>
+        </div>
+        <div class="article-actions">
+          <span style="font-size: 0.85rem; color: var(--text-muted);">{{ feat.source }}</span>
+          <a href="{{ url_for('article_detail', article_id=feat.id) }}" class="btn btn-secondary">Read Full Brief</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="card" aria-label="Filter Articles">
+    <form method="GET" action="{{ url_for('news') }}" class="filter-bar" id="filterForm">
+      <div class="form-group">
+        <label for="searchInput">Live Search</label>
+        <input
+          type="search"
+          id="searchInput"
+          name="q"
+          class="form-control"
+          placeholder="Search title, summary, source, or category..."
+          value="{{ search_query }}"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="categoryFilter">Category</label>
+        <select id="categoryFilter" name="category" class="form-control">
+          <option value="All" {% if selected_category == 'All' %}selected{% endif %}>All</option>
+          {% for cat in categories %}
+          <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="sourceFilter">Source</label>
+        <select id="sourceFilter" name="source" class="form-control">
+          <option value="All" {% if selected_source == 'All' %}selected{% endif %}>All</option>
+          {% for src in sources %}
+          <option value="{{ src }}" {% if selected_source == src %}selected{% endif %}>{{ src }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div style="display: flex; gap: 0.5rem;">
+        <button type="submit" class="btn btn-primary">Apply</button>
+        <a href="{{ url_for('news') }}" class="btn btn-secondary">Reset</a>
+      </div>
+    </form>
+  </section>
+
+  <section aria-labelledby="articles-heading">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+      <h2 id="articles-heading" style="margin: 0;">Tracked Cybersecurity Articles</h2>
+      <span id="visibleCount" style="font-size: 0.9rem; color: var(--text-muted); font-weight: 600;">
+        {{ articles|length }} article(s)
+      </span>
+    </div>
+
+    <div class="grid-2" id="articlesGrid">
+      {% for article in articles %}
+      {% set cat_class = 'badge-vuln' if article.category == 'Vulnerabilities' else ('badge-malware' if article.category == 'Malware' else ('badge-cloud' if article.category == 'Cloud Security' else ('badge-phishing' if article.category == 'Phishing' else 'badge-intel'))) %}
+      <article
+        class="card article-card js-article-card"
+        data-title="{{ article.title|lower }}"
+        data-summary="{{ article.summary|lower }}"
+        data-category="{{ article.category }}"
+        data-source="{{ article.source }}"
+      >
+        <div>
+          <div class="article-meta">
+            <span class="badge {{ cat_class }}">{{ article.category }}</span>
+            {% if article.featured %}
+              <span class="badge badge-featured">Featured</span>
+            {% endif %}
+            <span>{{ article.source }}</span>
+            <span>&bull;</span>
+            <span>{{ article.published_date }}</span>
+          </div>
+          <h3>
+            <a href="{{ url_for('article_detail', article_id=article.id) }}">{{ article.title }}</a>
+          </h3>
+          <p>{{ article.summary }}</p>
+        </div>
+
+        <div class="article-actions">
+          <a href="{{ url_for('article_detail', article_id=article.id) }}" class="btn btn-primary">Read Article</a>
+          <form method="POST" action="{{ url_for('toggle_bookmark', article_id=article.id) }}" style="margin: 0;">
+            <input type="hidden" name="next" value="{{ url_for('news') }}">
+            <button
+              type="submit"
+              class="btn btn-bookmark {% if article.id in bookmarked_ids %}is-saved{% endif %}"
+            >
+              {% if article.id in bookmarked_ids %}Saved Bookmark{% else %}Bookmark{% endif %}
+            </button>
+          </form>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <p id="noArticlesMessage" class="alert alert-warning {% if articles %}hidden{% endif %}" style="margin-top: 1rem;">
+      No articles match your current search or filter criteria.
+    </p>
+  </section>
+
+  <section class="card-dark" aria-labelledby="live-feed-heading">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
+      <div>
+        <h2 id="live-feed-heading" style="margin: 0 0 0.25rem;">Live External Threat Wire</h2>
+        <p style="margin: 0;">Initializes with local baseline headlines and supports live NewsAPI synchronization.</p>
+      </div>
+      <button type="button" id="refreshHeadlinesBtn" class="btn btn-primary">Refresh Headlines</button>
+    </div>
+
+    <p id="liveFeedStatus" class="alert alert-warning hidden" style="margin-top: 1rem;"></p>
+
+    <ul id="headlinesContainer" class="headlines-list">
+      <li><span>Loading headlines...</span></li>
+    </ul>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const sourceFilter = document.getElementById("sourceFilter");
+    const cards = Array.from(document.querySelectorAll(".js-article-card"));
+    const visibleCountEl = document.getElementById("visibleCount");
+    const noArticlesEl = document.getElementById("noArticlesMessage");
+
+    function filterCardsLocally() {
+      const q = (searchInput.value || "").trim().toLowerCase();
+      const cat = categoryFilter.value;
+      const src = sourceFilter.value;
+      let visible = 0;
+
+      cards.forEach(function (card) {
+        const title = card.dataset.title || "";
+        const summary = card.dataset.summary || "";
+        const cardCat = card.dataset.category || "";
+        const cardSrc = card.dataset.source || "";
+
+        const matchesSearch =
+          !q ||
+          title.includes(q) ||
+          summary.includes(q) ||
+          cardCat.toLowerCase().includes(q) ||
+          cardSrc.toLowerCase().includes(q);
+        const matchesCat = cat === "All" || cardCat === cat;
+        const matchesSrc = src === "All" || cardSrc === src;
+
+        if (matchesSearch && matchesCat && matchesSrc) {
+          card.classList.remove("hidden");
+          visible += 1;
+        } else {
+          card.classList.add("hidden");
+        }
+      });
+
+      if (visibleCountEl) {
+        visibleCountEl.textContent = visible + " article(s)";
+      }
+      if (noArticlesEl) {
+        noArticlesEl.classList.toggle("hidden", visible > 0);
+      }
+    }
+
+    if (searchInput && categoryFilter && sourceFilter) {
+      searchInput.addEventListener("input", filterCardsLocally);
+      categoryFilter.addEventListener("change", filterCardsLocally);
+      sourceFilter.addEventListener("change", filterCardsLocally);
+    }
+
+    const headlinesContainer = document.getElementById("headlinesContainer");
+    const refreshBtn = document.getElementById("refreshHeadlinesBtn");
+    const statusEl = document.getElementById("liveFeedStatus");
+
+    function isSafeHttpUrl(rawUrl) {
+      try {
+        const parsed = new URL(rawUrl, window.location.origin);
+        return parsed.protocol === "https:" || parsed.protocol === "http:";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function renderHeadlines(articles) {
+      headlinesContainer.innerHTML = "";
+      if (!Array.isArray(articles) || articles.length === 0) {
+        const emptyLi = document.createElement("li");
+        emptyLi.textContent = "No headlines available.";
+        headlinesContainer.appendChild(emptyLi);
+        return;
+      }
+
+      articles.forEach(function (item) {
+        const li = document.createElement("li");
+        const link = document.createElement("a");
+        link.textContent = item.title || "Untitled Briefing";
+        link.href = isSafeHttpUrl(item.url) ? item.url : "#";
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+
+        const sourceBadge = document.createElement("span");
+        sourceBadge.className = "headline-source";
+        sourceBadge.textContent = item.source || "Unknown Source";
+
+        li.appendChild(link);
+        li.appendChild(sourceBadge);
+        headlinesContainer.appendChild(li);
+      });
+    }
+
+    async function loadFallbackHeadlines() {
+      try {
+        const res = await fetch("/api/news");
+        if (!res.ok) throw new Error("Fallback unavailable");
+        const data = await res.json();
+        renderHeadlines(data.articles || []);
+      } catch (err) {
+        headlinesContainer.innerHTML = "";
+        const li = document.createElement("li");
+        li.textContent = "News unavailable right now. Please try again later.";
+        headlinesContainer.appendChild(li);
+      }
+    }
+
+    async function refreshLiveHeadlines() {
+      statusEl.classList.add("hidden");
+      statusEl.textContent = "";
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = "Refreshing...";
+
+      try {
+        const res = await fetch("/api/live-news");
+        const data = await res.json();
+        if (!res.ok || !Array.isArray(data.articles)) {
+          throw new Error(data.error || "News unavailable right now. Please try again later.");
+        }
+        renderHeadlines(data.articles);
+      } catch (err) {
+        statusEl.textContent = "News unavailable right now. Please try again later.";
+        statusEl.classList.remove("hidden");
+        await loadFallbackHeadlines();
+      } finally {
+        refreshBtn.disabled = false;
+        refreshBtn.textContent = "Refresh Headlines";
+      }
+    }
+
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", refreshLiveHeadlines);
+    }
+
+    loadFallbackHeadlines();
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,174 @@
+<!--RokaCyber-->
+<!--CyberNews-->
+{% extends "index.html" %}
+
+{% block title %}Analyst Dashboard — CyberNews{% endblock %}
+
+{% block content %}
+<div class="stack">
+  <div class="page-header">
+    <h1>Analyst Dashboard</h1>
+    <p>
+      Welcome, {{ user.display_name }} (<strong>{{ user.username }}</strong> &bull;
+      Role: {{ user.role }} &bull; Logged in at {{ user.login_time }}).
+    </p>
+  </div>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2 style="margin-top: 0;">Saved Bookmarks ({{ bookmarked_articles|length }})</h2>
+      {% if bookmarked_articles %}
+        <div class="stack">
+          {% for bm in bookmarked_articles %}
+          <div style="padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle);">
+            <div class="article-meta">
+              <span class="badge">{{ bm.category }}</span>
+              <span>{{ bm.source }}</span>
+              <span>{{ bm.published_date }}</span>
+            </div>
+            <h3 style="margin: 0.25rem 0;">
+              <a href="{{ url_for('article_detail', article_id=bm.id) }}">{{ bm.title }}</a>
+            </h3>
+            <p style="margin: 0 0 0.5rem; font-size: 0.9rem; color: var(--text-secondary);">{{ bm.summary }}</p>
+            <form method="POST" action="{{ url_for('toggle_bookmark', article_id=bm.id) }}" style="margin: 0;">
+              <input type="hidden" name="next" value="{{ url_for('user_dashboard') }}">
+              <button type="submit" class="btn btn-secondary">Remove Bookmark</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p style="color: var(--text-secondary);">
+          You have not bookmarked any briefings yet. Browse the <a href="{{ url_for('news') }}">News Feed</a> to save stories.
+        </p>
+      {% endif %}
+    </section>
+
+    <section class="card" id="add-article">
+      <h2 style="margin-top: 0;">Publish Cybersecurity Briefing</h2>
+
+      {% if article_error %}
+        <div class="alert alert-error" role="alert" style="margin-bottom: 1rem;">
+          {{ article_error }}
+        </div>
+      {% endif %}
+
+      <form method="POST" action="{{ url_for('create_article') }}" class="form-grid">
+        <input type="hidden" name="origin" value="dashboard">
+
+        <div class="form-group">
+          <label for="title">Article Title</label>
+          <input
+            type="text"
+            id="title"
+            name="title"
+            class="form-control"
+            required
+            minlength="5"
+            placeholder="e.g., Zero-Day Patched in Enterprise Firewall"
+          >
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category" class="form-control" required>
+              {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="source">Source</label>
+            <input
+              type="text"
+              id="source"
+              name="source"
+              class="form-control"
+              required
+              minlength="2"
+              placeholder="e.g., CISA Advisories"
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="published_date">Published Date</label>
+          <input
+            type="date"
+            id="published_date"
+            name="published_date"
+            class="form-control"
+            value="{{ today_date }}"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="summary">Executive Summary</label>
+          <input
+            type="text"
+            id="summary"
+            name="summary"
+            class="form-control"
+            required
+            minlength="10"
+            placeholder="Concise overview of the threat or advisory"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="content">Full Technical Details</label>
+          <textarea
+            id="content"
+            name="content"
+            class="form-control"
+            required
+            minlength="20"
+            placeholder="Detailed indicators, impact analysis, and remediation steps..."
+          ></textarea>
+        </div>
+
+        {% if user.role == 'admin' %}
+          <label class="checkbox-row">
+            <input type="checkbox" name="featured"> Mark as Featured Briefing
+          </label>
+        {% endif %}
+
+        <button type="submit" class="btn btn-primary">Publish Article</button>
+      </form>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2 style="margin-top: 0;">Your Submitted Briefings ({{ user_articles|length }})</h2>
+    {% if user_articles %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Source</th>
+              <th>Published</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in user_articles %}
+            <tr>
+              <td><a href="{{ url_for('article_detail', article_id=item.id) }}">{{ item.title }}</a></td>
+              <td>{{ item.category }}</td>
+              <td>{{ item.source }}</td>
+              <td>{{ item.published_date }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color: var(--text-secondary); margin: 0;">No briefings published by your account yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

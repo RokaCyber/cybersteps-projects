@@ -1,0 +1,171 @@
+<!--RokaCyber-->
+<!--CyberNews-->
+{% extends "index.html" %}
+
+{% block title %}Admin Control Center — CyberNews{% endblock %}
+
+{% block content %}
+<div class="stack">
+  <div class="page-header">
+    <h1>Admin Control Center</h1>
+    <p>Restricted RBAC management console for <strong>{{ user.username }}</strong> (Role: {{ user.role }}).</p>
+  </div>
+
+  {% if status_message %}
+    <div class="alert alert-success" role="status">{{ status_message }}</div>
+  {% endif %}
+
+  {% if article_error %}
+    <div class="alert alert-error" role="alert">{{ article_error }}</div>
+  {% endif %}
+
+  <div class="grid-3">
+    <div class="card">
+      <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Active Sessions</div>
+      <div style="font-size: 2rem; font-weight: 800;">{{ active_session_count }}</div>
+    </div>
+    <div class="card">
+      <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Stored Articles</div>
+      <div style="font-size: 2rem; font-weight: 800;">{{ all_articles|length }}</div>
+    </div>
+    <div class="card">
+      <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">User Bookmarks</div>
+      <div style="font-size: 2rem; font-weight: 800;">{{ total_bookmarks }}</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <section class="card" id="add-article">
+      <h2 style="margin-top: 0;">Publish &amp; Feature Briefing</h2>
+      <form method="POST" action="{{ url_for('create_article') }}" class="form-grid">
+        <input type="hidden" name="origin" value="admin">
+
+        <div class="form-group">
+          <label for="admin-title">Article Title</label>
+          <input type="text" id="admin-title" name="title" class="form-control" required minlength="5">
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="admin-category">Category</label>
+            <select id="admin-category" name="category" class="form-control" required>
+              {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="admin-source">Source</label>
+            <input type="text" id="admin-source" name="source" class="form-control" required minlength="2">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="admin-date">Published Date</label>
+          <input type="date" id="admin-date" name="published_date" class="form-control" value="{{ today_date }}" required>
+        </div>
+
+        <div class="form-group">
+          <label for="admin-summary">Summary</label>
+          <input type="text" id="admin-summary" name="summary" class="form-control" required minlength="10">
+        </div>
+
+        <div class="form-group">
+          <label for="admin-content">Full Content</label>
+          <textarea id="admin-content" name="content" class="form-control" required minlength="20"></textarea>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" name="featured" checked> Feature on News &amp; Home Portal
+        </label>
+
+        <button type="submit" class="btn btn-primary">Publish Briefing</button>
+      </form>
+    </section>
+
+    <div class="stack">
+      <section class="card">
+        <h2 style="margin-top: 0;">Active Server-Side Sessions</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Username</th>
+                <th>Role</th>
+                <th>Login Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in active_sessions %}
+              <tr>
+                <td>{{ s.username }}</td>
+                <td><span class="badge">{{ s.role }}</span></td>
+                <td>{{ s.login_time }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin-top: 0;">Recent Contact Submissions ({{ recent_messages|length }})</h2>
+        {% if recent_messages %}
+          <div class="stack">
+            {% for msg in recent_messages %}
+            <div style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 0.65rem;">
+              <strong>{{ msg.name }}</strong> ({{ msg.email }}) &bull;
+              <span style="font-size: 0.82rem; color: var(--text-muted);">{{ msg.created_at }}</span>
+              <p style="margin: 0.25rem 0 0;">{{ msg.message }}</p>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p style="color: var(--text-secondary); margin: 0;">No contact messages recorded yet.</p>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2 style="margin-top: 0;">Manage Stored Articles</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Source</th>
+            <th>Author</th>
+            <th>Featured</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for art in all_articles %}
+          <tr>
+            <td>{{ art.id }}</td>
+            <td><a href="{{ url_for('article_detail', article_id=art.id) }}">{{ art.title }}</a></td>
+            <td>{{ art.category }}</td>
+            <td>{{ art.source }}</td>
+            <td>{{ art.created_by }}</td>
+            <td>{% if art.featured %}Yes{% else %}No{% endif %}</td>
+            <td style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+              <form method="POST" action="{{ url_for('toggle_featured_article', article_id=art.id) }}" style="margin: 0;">
+                <button type="submit" class="btn btn-secondary">
+                  {% if art.featured %}Unfeature{% else %}Feature{% endif %}
+                </button>
+              </form>
+              <form method="POST" action="{{ url_for('delete_article', article_id=art.id) }}" style="margin: 0;">
+                <button type="submit" class="btn btn-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

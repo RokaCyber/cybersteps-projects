@@ -1,0 +1,141 @@
+<!--RokaCyber-->
+<!--CyberNews-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}CyberNews — Cybersecurity Intelligence &amp; Briefings{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block header_extra %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand-wrap">
+          <a href="{{ url_for('home') }}" class="brand-logo">
+            <span>CyberNews</span>
+            <span class="brand-tag">Threat Portal</span>
+          </a>
+          <p class="brand-subtitle">Curated cybersecurity briefings, vulnerability tracking, and intelligence telemetry.</p>
+        </div>
+        <div class="header-status">
+          <span id="dynamic-greeting" class="greeting-text">Welcome to CyberNews.</span>
+          {% if current_user %}
+            <span class="user-pill">
+              Signed in as <strong>{{ current_user.username }}</strong> ({{ current_user.role }})
+            </span>
+          {% else %}
+            <span class="user-pill">Guest Session</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <nav class="site-nav" aria-label="Primary Navigation">
+      <div class="container">
+        <ul class="nav-list">
+          <li><a href="{{ url_for('home') }}">Home</a></li>
+          <li><a href="{{ url_for('news') }}">News Feed</a></li>
+          <li><a href="{{ url_for('intelligence') }}">Intelligence</a></li>
+          {% if current_user %}
+            <li><a href="{{ url_for('user_dashboard') }}">Dashboard</a></li>
+            {% if current_user.role == 'admin' %}
+              <li><a href="{{ url_for('admin_dashboard') }}">Admin Center</a></li>
+            {% endif %}
+          {% endif %}
+          <li><a href="{{ url_for('contact') }}">Contact</a></li>
+          <li><a href="{{ url_for('cookie_check') }}">Cookie Check</a></li>
+          {% if current_user %}
+            <li><a href="{{ url_for('logout') }}" class="nav-logout">Logout</a></li>
+          {% else %}
+            <li><a href="{{ url_for('login') }}" class="nav-cta">Sign In</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  <main class="site-main">
+    <div class="container">
+      {% block content %}
+      <section class="stack">
+        <div class="card-dark">
+          <h1>CyberNews Intelligence &amp; Security Briefings</h1>
+          <p>
+            Stay ahead of emerging CVEs, active malware campaigns, cloud posture advisories, and
+            role-segmented threat intelligence reports.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem;">
+            {% if current_user %}
+              <a href="{{ url_for('news') }}" class="btn btn-primary">Open News Dashboard</a>
+              <a href="{{ url_for('intelligence') }}" class="btn btn-secondary">Launch Intelligence Feed</a>
+            {% else %}
+              <a href="{{ url_for('login') }}" class="btn btn-primary">Sign In to Access Full Feed</a>
+              <a href="{{ url_for('contact') }}" class="btn btn-secondary">Submit a Security Tip</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <section>
+          <div class="page-header">
+            <h2>Featured Security Briefings</h2>
+            <p>Showing {{ featured_articles|length }} featured advisories out of {{ total_articles }} tracked briefings.</p>
+          </div>
+          <div class="grid-3">
+            {% for article in featured_articles %}
+            <article class="card article-card">
+              <div>
+                <div class="article-meta">
+                  <span class="badge badge-featured">Featured</span>
+                  <span class="badge">{{ article.category }}</span>
+                  <span>{{ article.published_date }}</span>
+                </div>
+                <h3>
+                  <a href="{{ url_for('article_detail', article_id=article.id) }}">{{ article.title }}</a>
+                </h3>
+                <p>{{ article.summary }}</p>
+              </div>
+              <div class="article-actions">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Source: {{ article.source }}</span>
+                <a href="{{ url_for('article_detail', article_id=article.id) }}" class="btn btn-secondary">Read Brief</a>
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+        </section>
+      </section>
+      {% endblock %}
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 CyberNews Threat Portal. Built with Flask &amp; SQLite.</span>
+      <div class="footer-links">
+        <a href="{{ url_for('news') }}">News</a>
+        <a href="{{ url_for('intelligence') }}">Intelligence</a>
+        <a href="{{ url_for('cookie_check') }}">Cookie Check</a>
+        <a href="{{ url_for('contact') }}">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function updateDynamicGreeting() {
+      const greetingEl = document.getElementById("dynamic-greeting");
+      if (!greetingEl) return;
+      const hour = new Date().getHours();
+      let greeting = "Good evening";
+      if (hour < 12) {
+        greeting = "Good morning";
+      } else if (hour < 18) {
+        greeting = "Good afternoon";
+      }
+      greetingEl.textContent = greeting + " — Stay vigilant on the threat landscape.";
+    })();
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

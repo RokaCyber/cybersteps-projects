@@ -1,0 +1,39 @@
+<!--RokaCyber-->
+<!--CyberNews-->
+{% extends "index.html" %}
+
+{% block title %}Contact &amp; Tip Line — CyberNews{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width: 680px; margin: 0 auto;">
+  <h1 style="margin-top: 0;">Contact &amp; Security Tip Line</h1>
+  <p style="color: var(--text-secondary);">
+    Submit vulnerability tips, editorial feedback, or partnership inquiries. Submissions are persisted in the database.
+  </p>
+
+  {% if error %}
+    <div class="alert alert-error" role="alert" style="margin-bottom: 1rem;">
+      {{ error }}
+    </div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('submit_message') }}" class="form-grid">
+    <div class="form-group">
+      <label for="name">Full Name</label>
+      <input type="text" id="name" name="name" class="form-control" required placeholder="Alex Rivera">
+    </div>
+
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <input type="email" id="email" name="email" class="form-control" required placeholder="alex@example.org">
+    </div>
+
+    <div class="form-group">
+      <label for="message">Message</label>
+      <textarea id="message" name="message" class="form-control" required minlength="5" placeholder="Describe your inquiry or security tip..."></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Send Message</button>
+  </form>
+</section>
+{% endblock %}

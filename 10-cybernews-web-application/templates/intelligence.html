@@ -1,0 +1,106 @@
+<!--RokaCyber-->
+<!--CyberNews-->
+{% extends "index.html" %}
+
+{% block title %}CyberNews — Intelligence Division{% endblock %}
+
+{% block content %}
+<div class="stack">
+  <div class="page-header">
+    <h1>Intelligence Division</h1>
+    <p>Authorized personnel can retrieve role-scoped threat briefings using an independent Bearer API token.</p>
+  </div>
+
+  <section class="card-dark">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+      <div>
+        <h2 style="margin: 0 0 0.35rem;">Classified Threat Feed</h2>
+        <p style="margin: 0;">
+          Each fetch appends new role-authorized intelligence reports below without overwriting prior briefings.
+        </p>
+      </div>
+      <button type="button" id="fetchIntelBtn" class="btn btn-primary">Fetch Intelligence</button>
+    </div>
+
+    <div id="intelReportsContainer" class="intel-reports-container" aria-live="polite"></div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const fetchBtn = document.getElementById("fetchIntelBtn");
+    const reportsContainer = document.getElementById("intelReportsContainer");
+
+    if (!fetchBtn || !reportsContainer) return;
+
+    fetchBtn.addEventListener("click", async function () {
+      const token = window.prompt("Enter Intelligence Division Bearer token:");
+      if (!token || !token.trim()) {
+        window.alert("Access Denied: Missing API token.");
+        return;
+      }
+
+      fetchBtn.disabled = true;
+      fetchBtn.textContent = "Fetching...";
+
+      try {
+        const response = await fetch("/api/intelligence-feed", {
+          method: "GET",
+          headers: {
+            "Authorization": "Bearer " + token.trim()
+          }
+        });
+
+        const data = await response.json().catch(function () {
+          return { error: "Access Denied: Invalid server response." };
+        });
+
+        if (!response.ok) {
+          window.alert(data.error || "Access Denied: Unauthorized token.");
+          return;
+        }
+
+        const reports = Array.isArray(data.reports) ? data.reports : [];
+        reports.forEach(function (report) {
+          const card = document.createElement("div");
+          card.className = "intel-report-card";
+
+          const classificationEl = document.createElement("div");
+          classificationEl.className = "intel-classification";
+          classificationEl.textContent =
+            (report.classification || "RESTRICTED") +
+            " • Role: " +
+            (data.role || "unknown").toUpperCase() +
+            " • " +
+            (report.id || "");
+
+          const titleEl = document.createElement("h3");
+          titleEl.textContent = report.title || "Intelligence Report";
+
+          const summaryEl = document.createElement("p");
+          summaryEl.textContent = report.summary || "";
+
+          const indicatorEl = document.createElement("div");
+          indicatorEl.className = "intel-indicator";
+          indicatorEl.textContent =
+            "IOC / Ref: " + (report.indicator || "N/A") + " | " + (report.timestamp || "");
+
+          card.appendChild(classificationEl);
+          card.appendChild(titleEl);
+          card.appendChild(summaryEl);
+          card.appendChild(indicatorEl);
+
+          reportsContainer.appendChild(card);
+        });
+      } catch (err) {
+        window.alert("Access Denied: Unable to reach the Intelligence Division feed.");
+      } finally {
+        fetchBtn.disabled = false;
+        fetchBtn.textContent = "Fetch Intelligence";
+      }
+    });
+  })();
+</script>
+{% endblock %}

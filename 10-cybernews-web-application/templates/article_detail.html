@@ -1,0 +1,76 @@
+<!--RokaCyber-->
+<!--CyberNews-->
+{% extends "index.html" %}
+
+{% block title %}{{ article.title }} — CyberNews{% endblock %}
+
+{% block content %}
+<div class="stack">
+  <div>
+    <a href="{{ url_for('news') }}" class="btn btn-secondary">&larr; Back to News Feed</a>
+  </div>
+
+  <article class="card">
+    <div class="article-meta">
+      <span class="badge">{{ article.category }}</span>
+      {% if article.featured %}
+        <span class="badge badge-featured">Featured</span>
+      {% endif %}
+      <span>Source: <strong>{{ article.source }}</strong></span>
+      <span>&bull;</span>
+      <span>Published: {{ article.published_date }}</span>
+      <span>&bull;</span>
+      <span>Logged by: {{ article.created_by }}</span>
+    </div>
+
+    <h1 style="margin: 0.4rem 0 0.75rem; font-size: 1.9rem;">{{ article.title }}</h1>
+    <p style="font-size: 1.05rem; font-weight: 600; color: var(--text-secondary); margin: 0 0 1rem;">
+      {{ article.summary }}
+    </p>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.25rem;">
+      {% if current_user %}
+        <form method="POST" action="{{ url_for('toggle_bookmark', article_id=article.id) }}" style="margin: 0;">
+          <input type="hidden" name="next" value="{{ url_for('article_detail', article_id=article.id) }}">
+          <button type="submit" class="btn btn-bookmark {% if is_bookmarked %}is-saved{% endif %}">
+            {% if is_bookmarked %}Remove Bookmark{% else %}Save Bookmark{% endif %}
+          </button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('login', next=url_for('article_detail', article_id=article.id)) }}" class="btn btn-secondary">
+          Sign in to Bookmark
+        </a>
+      {% endif %}
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid var(--border-subtle); margin: 1rem 0;">
+
+    <div class="article-body">
+      {{ article.content }}
+    </div>
+  </article>
+
+  {% if related_articles %}
+  <section>
+    <h2 style="margin: 0 0 0.75rem;">Related Briefings in {{ article.category }}</h2>
+    <div class="grid-3">
+      {% for rel in related_articles %}
+      <article class="card article-card">
+        <div>
+          <div class="article-meta">
+            <span class="badge">{{ rel.category }}</span>
+            <span>{{ rel.published_date }}</span>
+          </div>
+          <h3><a href="{{ url_for('article_detail', article_id=rel.id) }}">{{ rel.title }}</a></h3>
+        </div>
+        <div class="article-actions">
+          <span style="font-size: 0.85rem; color: var(--text-muted);">{{ rel.source }}</span>
+          <a href="{{ url_for('article_detail', article_id=rel.id) }}" class="btn btn-secondary">View</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

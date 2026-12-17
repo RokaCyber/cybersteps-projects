@@ -1,0 +1,53 @@
+<!--RokaCyber-->
+<!--CyberNews-->
+{% extends "index.html" %}
+
+{% block title %}Cookie &amp; Session Check — CyberNews{% endblock %}
+
+{% block content %}
+<div class="stack" style="max-width: 780px; margin: 0 auto;">
+  <div class="page-header">
+    <h1>Cookie &amp; Session Security Diagnostics</h1>
+    <p>Verify browser cookie capability and confirm that authentication tokens remain protected by <code>HttpOnly</code>.</p>
+  </div>
+
+  <section class="card">
+    <h2 style="margin-top: 0;">Server-Side Session Status</h2>
+    {% if has_server_session %}
+      <div class="alert alert-success">
+        Active server-side session verified for <strong>{{ current_user.username }}</strong> ({{ current_user.role }}).
+      </div>
+    {% else %}
+      <div class="alert alert-warning">
+        No active authenticated session detected. <a href="{{ url_for('login') }}">Sign in</a> to establish a session.
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top: 0;">Client-Side Browser Inspection</h2>
+    <p><strong>Cookies Enabled in Browser:</strong> <span id="cookieEnabledStatus">Checking...</span></p>
+    <p><strong>Cookies Visible to <code>document.cookie</code>:</strong></p>
+    <pre id="visibleCookiesOutput" style="background: var(--bg-surface-muted); padding: 0.85rem; border-radius: 6px; overflow-x: auto;">Checking...</pre>
+    <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0;">
+      Note: Even when signed in, <code>cybernews_session</code> will <strong>not</strong> appear in <code>document.cookie</code> because it is protected by the <code>HttpOnly</code> flag.
+    </p>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const enabledEl = document.getElementById("cookieEnabledStatus");
+    const outputEl = document.getElementById("visibleCookiesOutput");
+
+    if (enabledEl) {
+      enabledEl.textContent = navigator.cookieEnabled ? "Yes (Cookies Supported)" : "No (Cookies Disabled)";
+    }
+    if (outputEl) {
+      outputEl.textContent = document.cookie ? document.cookie : "(none exposed to client-side JavaScript)";
+    }
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+<!--RokaCyber-->
+<!--CyberNews-->
+{% extends "index.html" %}
+
+{% block title %}Message Confirmed — CyberNews{% endblock %}
+
+{% block content %}
+<section class="card" style="max-width: 680px; margin: 0 auto;">
+  <div class="alert alert-success" style="margin-bottom: 1rem;">
+    Your message has been securely logged in the CyberNews database.
+  </div>
+
+  <h1 style="margin-top: 0;">Submission Received</h1>
+  <p>Thank you, <strong>{{ name }}</strong>. Our editorial and triage team has recorded your message.</p>
+
+  <div style="background-color: var(--bg-surface-muted); padding: 1rem; border-radius: var(--radius-sm); margin: 1rem 0;">
+    <p style="margin: 0 0 0.4rem;"><strong>Email:</strong> {{ email }}</p>
+    <p style="margin: 0 0 0.4rem;"><strong>Logged At:</strong> {{ created_at }}</p>
+    <p style="margin: 0;"><strong>Message:</strong> {{ message }}</p>
+  </div>
+
+  <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+    <a href="{{ url_for('home') }}" class="btn btn-primary">Return Home</a>
+    <a href="{{ url_for('contact') }}" class="btn btn-secondary">Submit Another Message</a>
+  </div>
+</section>
+{% endblock %}
